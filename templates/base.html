@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Look Fashion{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Raleway', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        #buttonico {
+            border-radius: 25px;
+        }
+        #searchfield {
+            border: 2px solid rgb(255, 100, 222);
+            outline: none;
+            transition: border-color 0.3s ease-in-out;
+            border-radius: 25px;
+        }
+        #searchfield:focus {
+            border-color: rgb(255, 0, 212);
+            box-shadow: 0 0 5px rgb(253, 150, 231);
+        }
+        .content-wrapper {
+            flex: 1;
+        }
+        .navbar {
+            background-color: #d63384;
+            border-bottom: 3px solid #fff;
+        }
+        .navbar a {
+            color: #fff;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .navbar a:hover {
+            color: #ffd7e2;
+            text-decoration: underline;
+        }
+        footer {
+            background-color: #d63384;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        footer a {
+            color: #ffd7e2;
+            text-decoration: none;
+        }
+        footer a:hover {
+            color: #fff;
+        }
+        #cartCounter {
+            font-size: 0.75rem;
+            padding: 0.20em 0.36em;
+            top: -10px;
+            left: 20rem;
+            right: 0px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a href="{% url 'lookfashionapp:home' %}" class="navbar-brand"><h1>Look Fashion</h1></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'lookfashionapp:home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'lookfashionapp:sobre' %}">Sobre</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'lookfashionapp:contato' %}">Contato</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'lookfashionapp:todosprodutos' %}">Categorias</a></li>
+                </ul>
+                <form class="d-flex form-inline" method="get" action="{% url 'lookfashionapp:pesquisar_produtos' %}">
+                    <input id="searchfield" class="form-control me-2" type="search" placeholder="Pesquisar" name="q">
+                    <button id="buttonico" class="btn btn-outline-light" type="submit">Procurar</button>
+                </form>
+                <!-- Botão para abrir o modal do carrinho -->
+                <button id="buttonico" type="button" class="btn btn-outline-light ms-2 position-relative" data-bs-toggle="modal" data-bs-target="#carrinhoModal">
+                    <i class="bi bi-cart">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bag" viewBox="0 0 16 16">
+                            <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
+                        </svg>
+                    </i>
+                    <span id="cartCounter" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ cart_count }}
+                    </span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Modal do Carrinho -->
+    <div class="modal fade" id="carrinhoModal" tabindex="-1" aria-labelledby="carrinhoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="carrinhoModalLabel">Seu Carrinho</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    {% if request.session.carrinho %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Cor</th>
+                                    <th>Tamanho</th>
+                                    <th>Quantidade</th>
+                                    <th>Preço Unitário</th>
+                                    <th>Subtotal</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for slug, item in request.session.carrinho.items %}
+                                    <tr>
+                                        <td>{{ item.produto.titulo }}</td>
+                                        <td>{{ item.cor }}</td>
+                                        <td>{{ item.tamanho }}</td>
+                                        <td>{{ item.quantidade }}</td>
+                                        <td>R$ {{ item.produto.preco }}</td>
+                                        <td>R$ {{ item.subtotal|floatformat:2 }}</td>
+                                        <td>
+                                            <form method="post" action="{% url 'lookfashionapp:remove_from_cart' slug %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="text-right">
+                            <h4>Total: R$ {{ carrinho_total }}</h4> <!-- Corrigido para usar a variável total -->
+                        </div>
+                        <a href="{% url 'lookfashionapp:carrinho' %}">
+                            <button type="button" class="btn btn-sm btn-outline-danger">Ver carrinho completo</button>
+                        </a>
+                        <button type="button" class="btn btn-success" onclick="window.open('{{ whatsapp_url }}', '_blank')">Enviar Pedido via WhatsApp</button>
+                    {% else %}
+                        <p>Seu carrinho está vazio.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo dinâmico -->
+    <div class="container content-wrapper py-4">
+        {% block content %}{% endblock content %}
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Look Fashion - Todos os direitos reservados.</p>
+        <p><a href="{% url 'lookfashionapp:contato' %}">Fale conosco</a></p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+</body>
+</html>

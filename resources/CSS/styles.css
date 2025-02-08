@@ -1,0 +1,98 @@
+.product-card {
+    background-color: #fff;
+    border: 2px solid #ffccd9;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Garante que todos os cards tenham a mesma altura */
+}
+
+.product-image {
+    height: 300px;
+    object-fit: cover;
+    width: 100%; /* Garante que a imagem ocupe toda a largura do card */
+}
+
+.no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    color: #6c757d;
+    font-style: italic;
+    height: 300px; /* Mesma altura das imagens */
+}
+
+.card-body {
+    flex: 1; /* Faz o card-body ocupar o espaço restante */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Alinha o conteúdo no topo e o botão no final */
+}
+
+.product-title {
+    color: #d63384;
+}
+
+.color-badge {
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin: 2px; /* Espaçamento entre os badges */
+}
+
+.btn-outline-danger {
+    margin-top: 10px; /* Espaçamento acima do botão */
+}
+
+.carousel-image {
+    height: auto;
+    max-height: 200px; /* Altura do carrossel */
+    object-fit: cover;
+}
+
+.carousel-caption {
+    background-color: rgba(0, 0, 0, 0.5); /* Fundo semi-transparente */
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: rgba(0, 0, 0, 0.5); /* Botões de navegação */
+    border-radius: 50%;
+    padding: 10px;
+}
+/* Keyframes para animação de entrada */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Aplicando a animação aos cards e ao carrossel */
+.product-card, .carousel-item {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Estilos responsivos para dispositivos móveis */
+@media (max-width: 768px) {
+    .carousel-image {
+        height: 150px; /* Altura ainda menor para dispositivos móveis */
+    }
+
+    .product-card {
+        margin-bottom: 20px; /* Espaçamento entre os cards em dispositivos móveis */
+    }
+
+    .product-image, .no-image {
+        height: 200px; /* Altura reduzida das imagens dos cards em dispositivos móveis */
+    }
+}
+#tot{
+    font-size: 18px;
+}

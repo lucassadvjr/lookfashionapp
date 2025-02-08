@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %} Login {% endblock %}
+
+{% block content %}
+ <style>
+         @keyframes ajusteCard {
+            0% {
+                width: 90%; /* Largura inicial (com margem) */
+                margin-left: 5%; /* Margem à esquerda */
+                margin-right: 5%; /* Margem à direita */
+                margin-top: 5%;
+                margin-bottom: 5%;
+            }
+            100% {
+                width: 100%; /* Largura final (ocupando toda a largura disponível) */
+                margin-left: 2%; /* Pequena margem */
+                margin-right: 2%; /* Pequena margem */
+                margin-top: 5%;
+                margin-bottom: 5%;
+            }       
+        }
+        body, html {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Parte do conteúdo que ocupa o espaço restante */
+    .content-wrapper {
+        flex: 1;
+    }
+
+    /* Estilo do Footer */
+    footer {
+        background-color: #f8f9fa;
+        padding: 15px 0;
+        text-align: center;
+        margin-top: auto;
+        font-size: 14px;
+        color: #6c757d;
+    }
+
+    /* Ajustes para dispositivos móveis */
+    @media (max-width: 767px) {
+        footer {
+            padding: 20px 0;
+            font-size: 16px;
+        }
+    }
+
+    /* Animação de ajuste para os cards */
+    @keyframes ajusteCard {
+        0% {
+            width: 90%; /* Largura inicial (com margem) */
+            margin-left: 5%; /* Margem à esquerda */
+            margin-right: 5%; /* Margem à direita */
+            margin-top: 5%;
+            margin-bottom: 5%;
+        }
+        100% {
+            width: 100%; /* Largura final (ocupando toda a largura disponível) */
+            margin-left: 2%; /* Pequena margem */
+            margin-right: 2%; /* Pequena margem */
+            margin-top: 5%;
+            margin-bottom: 5%;
+        }
+    }
+
+    /* Aplicando a animação aos cards */
+    .card {
+        animation: ajusteCard 0.5s ease-in-out; /* Aplica a animação aos cards */
+    }
+
+        /* Aplicando a animação ao card */
+        .card {
+            animation: ajusteCard 0.5s ease-out forwards;
+        }
+        body {
+            font-family: 'Raleway', sans-serif;
+            background-color: #f8f9fa; /* Cor de fundo clara */
+        }
+
+        .navbar {
+            background-color: #d63384; /* Cor rosa para a barra de navegação */
+            border-bottom: 3px solid #fff;
+        }
+
+        .navbar a.navbar-brand h1 {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            color: #fff;
+            font-weight: 500;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .navbar a:hover {
+            color: #ffd7e2; /* Destaque ao passar o mouse */
+            text-decoration: underline;
+        }
+
+        .navbar .form-control {
+            border: 1px solid #fff;
+        }
+
+        .navbar .btn-outline-success {
+            color: #fff;
+            border-color: #ffd7e2;
+        }
+
+        .navbar .btn-outline-success:hover {
+            background-color: #ffd7e2;
+            color: #d63384;
+        }
+
+        footer {
+            background-color: #d63384;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        footer a {
+            color: #ffd7e2;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+    </style>
+<section class="h-100 gradient-form" style="background-color: #eee;">
+  <div class="container py-5 h-100">
+    <div class="row d-flex justify-content-center align-items-center h-100">
+      <div class="col-xl-10">
+        <div class="card rounded-3 text-black">
+          <div class="row g-0">
+            <div class="col-lg-6">
+              <div class="card-body p-md-5 mx-md-4">
+
+                <div class="text-center">
+                  <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/lotus.webp"
+                    style="width: 185px;" alt="logo">
+                  <h4 class="mt-1 mb-5 pb-1">We are The Lotus Team</h4>
+                </div>
+
+                <form>
+                  <p>Please login to your account</p>
+
+                  <div data-mdb-input-init class="form-outline mb-4">
+                    <input type="email" id="form2Example11" class="form-control"
+                      placeholder="Phone number or email address" />
+                    <label class="form-label" for="form2Example11">Username</label>
+                  </div>
+
+                  <div data-mdb-input-init class="form-outline mb-4">
+                    <input type="password" id="form2Example22" class="form-control" />
+                    <label class="form-label" for="form2Example22">Password</label>
+                  </div>
+
+                  <div class="text-center pt-1 mb-5 pb-1">
+                    <button data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-block fa-lg gradient-custom-2 mb-3" type="button">Log
+                      in</button>
+                    <a class="text-muted" href="#!">Forgot password?</a>
+                  </div>
+
+                  <div class="d-flex align-items-center justify-content-center pb-4">
+                    <p class="mb-0 me-2">Don't have an account?</p>
+                    <button  type="button" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-danger">Create new</button>
+                  </div>
+
+                </form>
+
+              </div>
+            </div>
+            <div class="col-lg-6 d-flex align-items-center gradient-custom-2">
+              <div class="text-white px-3 py-4 p-md-5 mx-md-4">
+                <h4 class="mb-4">We are more than just a company</h4>
+                <p class="small mb-0">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                  tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
+                  exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock content %}

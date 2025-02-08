@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %} Carrinho {% endblock %}
+
+{% block content %}
+<a href="{% url 'lookfashionapp:addcarro' prod.slug %}" class="btn btn-primary">Add to Cart</a>
+<div class="container">
+    produto adicionado
+</div>
+
+{% endblock content %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %} Todos os Produtos {% endblock %}
+<style>
+a {
+    text-decoration: none; /* Remove o sublinhado */
+    border: 2px solid transparent; /* Borda invisível inicialmente */
+    padding: 5px 10px; /* Adiciona um espaço interno */
+    transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Efeito suave */
+}
+
+a:focus, a:hover {
+    border-color: blue; /* Cor da borda ao focar ou passar o mouse */
+    box-shadow: 0 0 5px rgba(0, 0, 255, 0.5); /* Efeito de brilho */
+    outline: none; /* Remove o contorno padrão do navegador */
+}
+
+   </style>
+{% block content %}
+<div class="bg-light py-5">
+    <div class="container">
+        <h1 class="text-center mb-4" style="color: #d63384;">Todos os Produtos</h1>
+        {% for cat in todascategorias %}
+    <div class="mb-5">
+        <!-- Nome da Categoria -->
+        <h1 class="text-start text-uppercase fw-bold" style="color: #d63384;">{{ cat.nome }}</h1>  <!-- Exibe o nome da categoria -->
+        <h2 class="text-center text-uppercase fw-bold" style="color: #d63384;">{{ cat.titulo }}</h2>
+        <hr class="w-25 mx-auto" style="border-top: 3px solid #d63384;">
+        
+        <!-- Produtos da Categoria -->
+        <div class="row mt-4">
+            {% for p in cat.produto_set.all %}
+            <div class="col-md-4 d-flex align-items-stretch">
+                <div class="card shadow-sm rounded-3 border-0" style="background-color: #fff;">
+                    <img 
+                        src="{{ p.imagem.url }}" 
+                        alt="{{ p.descricao }}" 
+                        class="card-img-top img-fluid" 
+                        style="height: 250px; object-fit: cover;"
+                    >
+                    <div class="card-body text-center">
+                        <!-- Título do Produto -->
+                        <h4 class="card-title">
+                            <a style="text-decoration: inherit; " class="card-title-link text-danger" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">
+                                {{ p.titulo }}
+                            </a>
+                        </h4>
+                        
+                        <p class="card-text text-muted">
+                            <small class="text-muted">De: <strike>R${{ p.preco_mercado }}</strike></small><br>
+                            <span class="fw-bold text-danger">Por: R${{ p.venda }}</span>
+                        </p>
+                        <!-- Link para detalhes do produto -->
+                        <button id="buttonico" class="btn btn-outline-light" type="submit">
+                        <a href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}" id="btnvd" class="btn btn-outline-danger w-100 fw-bold">
+                            Ver Detalhes
+                        </a>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endfor %}
+
+        
+
+    </div>
+</div>
+{% endblock %}

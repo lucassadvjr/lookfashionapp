@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %} Sobre Nós {% endblock %}
+
+{% block content %}
+<style>
+    .about-section {
+        background-color: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+    }
+
+    .about-image {
+        max-width: 100%;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+
+    .about-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2 class="section-title">Sobre Nós</h2>
+    <div class="about-section">
+        <div class="row">
+            <div class="col-md-6">
+                <img src="#" class="about-image" alt="Sobre Nós">
+            </div>
+            <div class="col-md-6">
+                <p class="about-text">
+                    A Look Fashion é uma loja especializada em moda contemporânea, oferecendo as últimas tendências
+                    para homens e mulheres. Nosso objetivo é proporcionar uma experiência única de compra, com produtos
+                    de alta qualidade e um atendimento excepcional.
+                </p>
+                <p class="about-text">
+                    Fundada em 2023, estamos comprometidos em trazer o melhor da moda para você, com coleções
+                    exclusivas e preços acessíveis.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

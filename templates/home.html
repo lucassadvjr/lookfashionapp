@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %} Home {% endblock %}
+
+{% block content %}
+<style>
+    #btnaddcart{
+    
+        background-color: #d63384;
+        border: none;
+        color: white;
+        padding: 10px 20px; /* Padding reduzido */
+        font-size: 0.95rem; /* Tamanho da fonte reduzido */
+        border-radius: 25px;
+        transition: background-color 0.3s ease;
+    
+    }
+    #btnaddcart:hover{
+        background-color: #ffccd9 ;
+    }       
+    #tamanho-text{
+      background-color:#d63384 !important;
+    }
+
+    .product-card {
+        background-color: #fff;
+        border: 2px solid #ffccd9;
+        font-weight: bold;
+        display: flex;
+        flex-direction: column;
+        height: 100%; /* Garante que todos os cards tenham a mesma altura */
+    }
+
+    .product-image {
+        height: 300px;
+        object-fit: cover;
+        width: 100%; /* Garante que a imagem ocupe toda a largura do card */
+    }
+
+    .no-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        color: #6c757d;
+        font-style: italic;
+        height: 300px; /* Mesma altura das imagens */
+    }
+
+    .card-body {
+        flex: 1; /* Faz o card-body ocupar o espaço restante */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between; /* Alinha o conteúdo no topo e o botão no final */
+    }
+    #btn-cardlink:houver{
+        color: #f7007b;
+    }
+    #btn-cardlink{
+        text-decoration: none; /* Remove o sublinhado */
+        color: #d63384; /* Define a cor inicial */
+        transition: color 0.3s ease;
+    }
+    .product-title {
+        color: #d63384;
+        
+        font-size: 2rem; /* Tamanho da fonte reduzido */
+        font-weight: bold;
+        margin-bottom: 15px; /* Margem reduzida */
+    }
+
+    .color-badge {
+        padding: 5px 10px;
+        border-radius: 5px;
+        margin: 2px; /* Espaçamento entre os badges */
+    }
+
+    .btn-outline-danger {
+        margin-top: 10px; /* Espaçamento acima do botão */
+    }
+
+    .carousel-image {
+        height: auto;
+        width: 100%;
+        max-height: 50.5rem; /* Altura do carrossel */
+        object-fit: contain;
+    }
+
+    .carousel-caption {
+        background-color: rgba(0, 0, 0, 0.5); /* Fundo semi-transparente */
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: rgba(0, 0, 0, 0.5); /* Botões de navegação */
+        border-radius: 50%;
+        padding: 10px;
+    }
+
+    /* Keyframes para animação de entrada */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Aplicando a animação aos cards e ao carrossel */
+    .product-card, .carousel-item {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    /* Estilos responsivos para dispositivos móveis */
+    @media (max-width: 768px) {
+        .carousel-image {
+            height: 150px; /* Altura ainda menor para dispositivos móveis */
+        }
+
+        .product-card {
+            margin-bottom: 20px; /* Espaçamento entre os cards em dispositivos móveis */
+        }
+
+        .product-image, .no-image {
+            height: 200px; /* Altura reduzida das imagens dos cards em dispositivos móveis */
+        }
+    }
+</style>
+
+<hr>
+
+<!-- Mensagens de sucesso/erro -->
+{% if messages %}
+    <div class="mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Carrossel -->
+<div id="carouselProdutos" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
+    <div class="carousel-inner">
+        {% for produto in produto_list %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <a href="{% url 'lookfashionapp:produtosdetalhes' produto.slug %}">
+                <img src="{{ produto.imagem.url }}" class="d-block w-100 carousel-image" alt="{{ produto.titulo }}">
+            </a>
+            <div class="carousel-caption d-none d-md-block">
+                <h5>{{ produto.titulo }}</h5>
+                <p>Por: R${{ produto.venda }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselProdutos" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselProdutos" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Próximo</span>
+    </button>
+</div>
+<hr>
+
+<!-- Lista de Produtos -->
+<div class="container mt-4">
+    <div class="row g-4">
+        {% for p in produto_list %}
+        <div class="col-md-4 col-sm-6 col-12 d-flex">
+            <div class="card w-100 shadow-sm rounded product-card">
+                {% if p.imagem %}
+                <a id="btn-cardlink" class="card-title-link text-danger" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">
+                    <img 
+                    src="{{ p.imagem.url }}" 
+                    class="card-img-top img-fluid product-image" 
+                    alt="{{ p.descricao }}"
+                ></a>
+                {% else %}
+                <div class="card-img-top img-fluid product-image no-image">
+                    Imagem não disponível
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h4 class="card-title product-title">
+                        <a id="btn-cardlink" class="card-title-link text-danger" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">
+                            {{ p.titulo }}
+                        </a>
+                    </h4>
+                    <p class="card-text">
+                        <small class="text-muted">De: <strike>R${{ p.preco_mercado }}</strike></small><br>
+                        <span class="fw-bold text-danger">Por: R${{ p.venda }}</span>
+                    </p>
+                    
+                    <h6 class="text-secondary">Cores Disponíveis:</h6>
+                    <p>
+                        {% for cor in p.cores.all %}
+                        <span class="badge" style="background-color: {{ cor.codigo_hex|default:'#FFFFFF' }}">
+                            {{ cor.nome }}
+                        </span>
+                        {% empty %}
+                        <span class="text-danger">Nenhuma cor disponível</span>
+                        {% endfor %}
+                    </p>
+
+                    <p class="text-secondary" >
+                        Tamanhos Disponíveis: 
+                        {% for tamanho in p.tamanhos.all %}
+                        <span id="tamanho-text" class="badge bg-primary"   >{{ tamanho.tamanho }}</span>
+                        {% empty %}
+                        <span class="text-danger">Nenhum tamanho disponível</span>
+                          
+                        {% endfor %}
+                    </p>
+
+                    <!-- Formulário para adicionar ao carrinho -->
+                  
+                    <a href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}"><button id="btnaddcart" type="submit" class="btn btn-primary">Adicionar ao Carrinho</button></a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

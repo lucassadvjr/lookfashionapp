@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %} 
+<!-- cart.html -->
+<h1>Seu Carrinho</h1>
+{% for slug, produto in cart.items %}
+  <div class="cart-item">
+    <p>{{ produto.titulo }} - Quantidade: {{ produto.quantidade }} - Preço: R$ {{ produto.subtotal }}</p>
+    <form action="{% url 'lookfashionapp:remove_from_cart' slug %}" method="post">
+      {% csrf_token %}
+      <button type="submit">Remover</button>
+    </form>
+  </div>
+{% empty %}
+  <p>Seu carrinho está vazio.</p>
+{% endfor %}

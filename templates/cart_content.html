@@ -1,0 +1,26 @@
+{% if cart_items %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Produto</th>
+            <th>Quantidade</th>
+            <th>Preço</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for slug, item in cart_items.items %}
+        <tr>
+            <td>{{ item.nome }}</td>
+            <td>{{ item.quantidade }}</td>
+            <td>R$ {{ item.preco }}</td>
+            <td>
+                <a href="{% url 'lookfashionapp:clear-cart' prod_slug %}" class="btn btn-danger btn-sm">Remover</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Seu carrinho está vazio.</p>
+{% endif %}
