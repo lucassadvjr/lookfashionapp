@@ -1,11 +1,15 @@
 from django.urls import path
+from django.contrib import admin
+from django.urls import  include
 from . import views
 
 app_name = 'lookfashionapp'
 
 urlpatterns = [
     # Páginas principais
-    path('', views.HomeView.as_view(), name='home'),
+    path('', include('lookfashionapp.urls')),
+    path('home/', views.HomeView.as_view(), name='home'),
+    path('admin/', admin.site.urls),
     path('sobre/', views.SobreView.as_view(), name='sobre'),
     path('contato/', views.ContatoView.as_view(), name='contato'),
     path('todosprodutos/', views.TodosProdutosView.as_view(), name='todosprodutos'),
