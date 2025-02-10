@@ -7,8 +7,8 @@ app_name = 'lookfashionapp'
 
 urlpatterns = [
     # Páginas principais
-    path('', include('lookfashionapp.urls')),
-    path('home/', views.HomeView.as_view(), name='home'),
+   
+    path('', views.HomeView.as_view(), name='home'),
     path('admin/', admin.site.urls),
     path('sobre/', views.SobreView.as_view(), name='sobre'),
     path('contato/', views.ContatoView.as_view(), name='contato'),

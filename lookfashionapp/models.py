@@ -62,10 +62,7 @@ class Produto(models.Model):
     tamanhos = models.ManyToManyField(Tamanho, related_name='produtos')
     descricao = models.TextField()
     visualizacoes = models.PositiveIntegerField(default=0)
-    
-for produto in Produto.objects.all():
-    produto.slug = slugify(produto.titulo)  # Generate a slug from the title
-    produto.save()
+
 
     def __str__(self):
         return self.titulo

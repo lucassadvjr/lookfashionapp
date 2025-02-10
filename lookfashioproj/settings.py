@@ -17,7 +17,7 @@ import os
 from pathlib import Path
 
 # Carregar variáveis do .env
-
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -50,7 +50,7 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "chave_fallback")
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", "False") == "True"
+DEBUG = "True"
 
 ALLOWED_HOSTS = [
     'lookfashion.vercel.app',
@@ -99,7 +99,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'lookfashionapp.context_processors.carrinho_total',
                 'lookfashionapp.context_processors.whatsapp_pedido',
-                'whitenoise.runserver_nostatic',
+                
             ],
         },
     },
@@ -107,19 +107,15 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'lookfashioproj.wsgi.application'
 
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-
+load_dotenv()
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.qawnnvulwlggxwubyqfo',
-        'PASSWORD': os.getenv("PASSWORD"),
-        'HOST': 'aws-0-sa-east-1.pooler.supabase.com',
-        'PORT': 6543,
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -162,7 +158,7 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'staticfiles'),  # Adicione esta linha se a pasta static estiver na raiz do projeto
 ]
-STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
