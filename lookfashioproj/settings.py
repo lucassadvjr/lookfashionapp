@@ -13,9 +13,20 @@ import os
 from pathlib import Path
 
 
+import os
+from pathlib import Path
+
+# Carregar variáveis do .env
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
+
+
+
 
 cloudinary.config( 
     cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"), 
@@ -23,7 +34,6 @@ cloudinary.config(
     api_secret=os.getenv("CLOUDINARY_API_SECRET"), 
     secure=True
 )
-
 # Configuração para armazenar imagens no Cloudinary
 DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -101,10 +111,15 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres.qawnnvulwlggxwubyqfo',
+        'PASSWORD': os.getenv("PASSWORD"),
+        'HOST': 'aws-0-sa-east-1.pooler.supabase.com',
+        'PORT': 6543,
     }
 }
 
