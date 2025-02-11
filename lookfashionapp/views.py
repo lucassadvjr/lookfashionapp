@@ -5,6 +5,7 @@ from django.db.models import Sum
 from django.http import JsonResponse
 from .models import Produto, Categoria, Tamanho, Carro, CarroProduto
 
+from cloudinary.uploader import upload
 # Home View
 class HomeView(TemplateView):
     template_name = "home.html"
@@ -172,3 +173,13 @@ class GetCartContent(View):
                 </div>
             """
         return JsonResponse({"html": html})
+    
+
+
+def upload_image(request):
+    if request.method == 'POST' and request.FILES.get('image'):
+        # Upload the image to Cloudinary
+        upload_result = upload(request.FILES['image'])
+        image_url = upload_result['secure_url']
+        return render(request, 'success.html', {'image_url': image_url})
+    return render(request, 'upload.html')    

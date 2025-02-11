@@ -2,13 +2,11 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
-from django.http import JsonResponse
-from django.template.loader import render_to_string
-from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404
+import uuid
+
 # Modelo de Categoria
 class Categoria(models.Model):
-    nome = models.CharField(max_length=200, unique=True)  # Ensure unique names
+    nome = models.CharField(max_length=200, unique=True)  # Nomes únicos
     slug = models.SlugField(unique=True)
 
     def __str__(self):
@@ -20,7 +18,8 @@ class Categoria(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.nome)  # Use 'nome' instead of 'name'
+            slug_base = slugify(self.nome)
+            self.slug = f"{slug_base}-{uuid.uuid4().hex[:6]}"  # Slug único
         super().save(*args, **kwargs)
 
 
@@ -36,26 +35,25 @@ class Tamanho(models.Model):
         verbose_name_plural = "Tamanhos"
 
 
+# Modelo de Cor
 class Cor(models.Model):
     nome = models.CharField(max_length=50, verbose_name="Nome da Cor")
     codigo_hex = models.CharField(max_length=7, verbose_name="Código HEX", help_text="Código HEX da cor (ex: #FFFFFF)")
 
     def __str__(self):
         return self.nome
+
     class Meta:
         verbose_name = "Cor"
         verbose_name_plural = "Cores"
 
-    def __str__(self):
-        return self.nome
-
 
 # Modelo de Produto
 class Produto(models.Model):
-    titulo = models.CharField(max_length=255, unique=True)  # Ensure unique titles
+    titulo = models.CharField(max_length=255, unique=True)  # Títulos únicos
     slug = models.SlugField(unique=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
-    imagem = models.ImageField(upload_to="produtos")
+    imagem = models.ImageField(upload_to='produtos/', blank=True, null=True)  # Alterado para ImageField
     preco_mercado = models.FloatField()
     venda = models.FloatField()
     cores = models.ManyToManyField(Cor, related_name='produtos')  # Relacionamento com o modelo Cor
@@ -63,6 +61,15 @@ class Produto(models.Model):
     descricao = models.TextField()
     visualizacoes = models.PositiveIntegerField(default=0)
 
+    def upload_image_to_cloudinary(self, image_file):
+        from cloudinary.uploader import upload
+        upload_result = upload(image_file)
+        self.imagem = upload_result['secure_url']  # Salva a URL no campo 'imagem'
+        self.save()
+
+    def incrementar_visualizacoes(self):
+        self.visualizacoes += 1
+        self.save()
 
     def __str__(self):
         return self.titulo
@@ -73,8 +80,13 @@ class Produto(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.titulo)  # Use 'titulo' instead of 'name'
+            slug_base = slugify(self.titulo)
+            self.slug = f"{slug_base}-{uuid.uuid4().hex[:6]}"  # Slug único
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.venda > self.preco_mercado:
+            raise ValidationError("O preço de venda não pode ser maior que o preço de mercado.")
 
 
 # Modelo de Estoque
@@ -172,28 +184,3 @@ class PedidoOrdem(models.Model):
     class Meta:
         verbose_name = "Pedido"
         verbose_name_plural = "Pedidos"
-from django.db import migrations
-
-def add_cores(apps, schema_editor):
-    Cor = apps.get_model('lookfashionapp', 'Cor')  # Obtém o modelo
-    cores = [
-        {"nome": "Vermelho", "codigo_hex": "#FF0000"},
-        {"nome": "Azul", "codigo_hex": "#0000FF"},
-        {"nome": "Verde", "codigo_hex": "#008000"},
-        {"nome": "Amarelo", "codigo_hex": "#FFFF00"},
-        {"nome": "Preto", "codigo_hex": "#000000"},
-        {"nome": "Branco", "codigo_hex": "#FFFFFF"},
-    ]
-
-    for cor in cores:
-        Cor.objects.get_or_create(nome=cor["nome"])
-
-class Migration(migrations.Migration):
-    dependencies = [
-        ('lookfashionapp', '0001_initial'),  # Ajuste o nome conforme necessário
-    ]
-
-    operations = [
-        migrations.RunPython(add_cores),
-    ]
-

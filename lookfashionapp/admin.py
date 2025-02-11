@@ -4,15 +4,16 @@ from django import forms
 from .models import Cor
 
 # Registro direto de modelos simples
-admin.site.register([Cliente, Categoria, Carro, CarroProduto, PedidoOrdem, Estoque, ])
+admin.site.register([Cliente, Categoria, Carro, CarroProduto, PedidoOrdem, Estoque,])
 
 # Configuração personalizada para o modelo Produto
 @admin.register(Produto)
 class ProdutoAdmin(admin.ModelAdmin):
-    list_display = ['titulo', 'preco_mercado', 'venda']
+    list_display = ['titulo', 'preco_mercado', 'venda', 'imagem']
     list_filter = ['categoria']
     search_fields = ['titulo']
     filter_horizontal = ['tamanhos', 'cores']  # Correção: 'cores' também é ManyToManyField
+    readonly_fields = ('slug',)
 
 # Configuração personalizada para o modelo Tamanho
 @admin.register(Tamanho)
@@ -37,3 +38,6 @@ class CorAdmin(admin.ModelAdmin):
     list_display = ('nome', 'codigo_hex')
     search_fields = ('nome', 'codigo_hex')
     list_filter = ('nome',)
+
+
+

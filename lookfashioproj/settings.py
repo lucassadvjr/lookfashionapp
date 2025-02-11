@@ -15,12 +15,12 @@ from pathlib import Path
 
 import os
 from pathlib import Path
-
+from dotenv import *
 # Carregar variáveis do .env
-from dotenv import load_dotenv
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+import environ
 import cloudinary
 import cloudinary.uploader
 import cloudinary.api
@@ -28,12 +28,7 @@ import cloudinary.api
 
 
 
-cloudinary.config( 
-    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"), 
-    api_key=os.getenv("CLOUDINARY_API_KEY"), 
-    api_secret=os.getenv("CLOUDINARY_API_SECRET"), 
-    secure=True
-)
+
 # Configuração para armazenar imagens no Cloudinary
 DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -44,18 +39,36 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+# settings.py
 
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
+
+# Cloudinary configuration
+cloudinary.config(
+    cloud_name="dbayfywao",
+    api_key="799629726596572",
+    api_secret=os.getenv("API_KEY"),  # Replace with your actual API secret
+    secure=True
+)
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "chave_fallback")
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = "True"
+DEBUG = "False"
 
 ALLOWED_HOSTS = [
     'lookfashion.vercel.app',
     'localhost',
     '127.0.0.1',
+    '200.34.219.21'
+    '35.198.21.32'
+    'lookfashionapp.onrender.com'
+    '35.160.120.126'
+    '44.233.151.27'
+    '34.211.200.85'
 ]
 
 # Application definition
@@ -106,16 +119,18 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'lookfashioproj.wsgi.application'
-
-
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 load_dotenv()
+env = environ.Env()
+environ.Env.read_env()
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': env('DB_ENGINE'), 
+        'NAME': env('DB_NAME'),
+        'USER': env('DB_USER'),
+        'PASSWORD': env('DB_PASSWORD'),
+        'HOST': env('DB_HOST'),  # Ex: 34.125.80.200
+        'PORT': env('DB_PORT'),  # Para PostgreSQL (ou '3306' para MySQL)
     }
 }
 
@@ -156,7 +171,7 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'staticfiles'),  # Adicione esta linha se a pasta static estiver na raiz do projeto
+    os.path.join(BASE_DIR, 'staticfiles'),  
 ]
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
