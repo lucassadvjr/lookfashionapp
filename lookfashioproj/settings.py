@@ -65,12 +65,17 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     '200.34.219.21'
     '35.198.21.32'
-    'lookfashionapp.onrender.com'
-    '35.160.120.126'
-    '44.233.151.27'
-    '34.211.200.85'
+    'lookfashionapp.onrender.com',
+    'weblookfashion.vercel.app'
+    
 ]
+import environ
 
+env = environ.Env()
+environ.Env.read_env()
+
+SECRET_KEY = env('SECRET_KEY')
+DEBUG = env('DEBUG', default=False)
 # Application definition
 
 INSTALLED_APPS = [

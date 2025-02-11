@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@vercel/edge-config": "^1.4.0",
-    "firebase": "^11.3.0"
+    "firebase": "^11.3.0",
+    "vercel": "^41.1.0"
   }
 }
