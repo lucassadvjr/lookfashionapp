@@ -1,137 +1,121 @@
 import os
 from pathlib import Path
 import environ
+import django_heroku
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
 
-# Inicialize o environ
-env = environ.Env()
+# Inicializa o environ
+env = environ.Env(DEBUG=(bool, False))
+
+# Carrega variáveis do .env
 environ.Env.read_env()
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Diretório base
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
+# Configuração do Django-Heroku
+django_heroku.settings(locals())
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY',default='django-insecure-on$o&4sze8$n0#x+_5-v%h9aoe3x2r*i=ak%6__r$xg)ne$n(g')
+# Segurança
+SECRET_KEY = env("SECRET_KEY", default="django-insecure-fallback")
+DEBUG = env.bool("DEBUG", default=False)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG', default=False)
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[
+    "lookfashion.vercel.app",
+    "localhost",
+    "127.0.0.1",
+    "lookfashionapp.onrender.com",
+    "*.vercel.app",
+    "*",  # Fallback seguro
+])
 
-ALLOWED_HOSTS = [
-    'lookfashion.vercel.app',
-    'localhost',
-    '127.0.0.1',
-    '200.34.219.21',
-    '35.198.21.32',
-    'lookfashionapp.onrender.com',
-    '*.vercel.app',
-]
-
-# Application definition
+# Aplicações instaladas
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'lookfashionapp',
-    'cloudinary',
-    'cloudinary_storage',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "lookfashionapp",
+    "cloudinary",
+    "cloudinary_storage",
 ]
 
+# Middlewares
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # WhiteNoise ativado para arquivos estáticos
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = 'lookfashioproj.urls'
+ROOT_URLCONF = "lookfashion.urls"
 
+# Templates
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / "templates"],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'lookfashionapp.context_processors.carrinho_total',
-                'lookfashionapp.context_processors.whatsapp_pedido',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "lookfashionapp.context_processors.carrinho_total",
+                "lookfashionapp.context_processors.whatsapp_pedido",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'lookfashioproj.wsgi.application'
+WSGI_APPLICATION = "lookfashion.wsgi.application"
 
-# Database
+# Banco de dados (Heroku usa variável DATABASE_URL)
 DATABASES = {
-    'default': {
-        'ENGINE': env('DB_ENGINE'), 
-        'NAME': env('DB_NAME'),
-        'USER': env('DB_USER'),
-        'PASSWORD': env('DB_PASSWORD'),
-        'HOST': env('DB_HOST'),  # Ex: 34.125.80.200
-        'PORT': env('DB_PORT'),  # Para PostgreSQL (ou '3306' para MySQL)
-    }
+    "default": env.db("DATABASE_URL", default="sqlite:///db.sqlite3")
 }
 
-# Password validation
+# Validação de senha
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Internationalization
-LANGUAGE_CODE = 'pt-BR'
-TIME_ZONE = 'America/Sao_Paulo'
+# Configuração de internacionalização
+LANGUAGE_CODE = "pt-BR"
+TIME_ZONE = "America/Sao_Paulo"
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
+# Configuração de arquivos estáticos
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'staticfiles'),  
-]
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-# Media files
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# Configuração de arquivos de mídia
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
-# Default primary key field type
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Cloudinary configuration
-import cloudinary
-import cloudinary.uploader
-import cloudinary.api
-
+# Configuração do Cloudinary
 cloudinary.config(
-    cloud_name="dbayfywao",
-    api_key="799629726596572",
-    api_secret=env("API_KEY"),  # Use environ para carregar a chave
-    secure=True
+    cloud_name=env("CLOUDINARY_CLOUD_NAME", default=""),
+    api_key=env("CLOUDINARY_API_KEY", default=""),
+    api_secret=env("CLOUDINARY_API_SECRET", default=""),
+    secure=True,
 )
 
 DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+
+# Configuração padrão de chaves primárias
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
