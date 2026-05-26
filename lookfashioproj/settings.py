@@ -15,8 +15,7 @@ environ.Env.read_env()
 # Diretório base
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Configuração do Django-Heroku
-django_heroku.settings(locals())
+
 
 # Segurança
 SECRET_KEY = env("SECRET_KEY", default="django-insecure-fallback")
@@ -56,7 +55,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "lookfashion.urls"
+ROOT_URLCONF = "lookfashioproj.urls"
 
 # Templates
 TEMPLATES = [
@@ -77,7 +76,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "lookfashion.wsgi.application"
+WSGI_APPLICATION = "lookfashioproj.wsgi.application"
 
 # Banco de dados (Heroku usa variável DATABASE_URL)
 DATABASES = {
@@ -119,3 +118,7 @@ DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 
 # Configuração padrão de chaves primárias
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Configuração do Django-Heroku
+django_heroku.settings(locals())
