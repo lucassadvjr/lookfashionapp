@@ -28,4 +28,6 @@ urlpatterns = [
     path('get-cart-content/', views.GetCartContent.as_view(), name='get-cart-content'),
 ]
 
-urlpatterns += static('/media/', document_root=str(settings.MEDIA_ROOT))
+
+
+    

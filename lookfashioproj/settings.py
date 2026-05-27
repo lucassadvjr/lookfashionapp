@@ -2,9 +2,7 @@ import os
 from pathlib import Path
 import environ
 import django_heroku
-import cloudinary
-import cloudinary.uploader
-import cloudinary.api
+
 
 # Inicializa o environ
 env = environ.Env(DEBUG=(bool, False))
@@ -38,9 +36,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "lookfashionapp",
-    "cloudinary",
-    "cloudinary_storage",
+    "lookfashionapp"
 ]
 
 # Middlewares
@@ -102,23 +98,20 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-# Configuração de arquivos de mídia
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# Diretórios adicionais para arquivos estáticos (além dos apps)
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 
-# Configuração do Cloudinary
-cloudinary.config(
-    cloud_name=env("CLOUDINARY_CLOUD_NAME", default=""),
-    api_key=env("CLOUDINARY_API_KEY", default=""),
-    api_secret=env("CLOUDINARY_API_SECRET", default=""),
-    secure=True,
-)
 
-DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+DEBUG = True
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
 
 # Configuração padrão de chaves primárias
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# Configuração do Django-Heroku
-django_heroku.settings(locals())
+

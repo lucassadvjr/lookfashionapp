@@ -1,1 +1,8 @@
 .vercel
+.env
+node_modules
+dist    
+coverage
+*.log
+db.sqlite3
+*.pyc

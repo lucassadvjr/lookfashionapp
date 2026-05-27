@@ -50,44 +50,38 @@ class Cor(models.Model):
 
 # Modelo de Produto
 class Produto(models.Model):
-    titulo = models.CharField(max_length=255, unique=True)  # Títulos únicos
-    slug = models.SlugField(unique=True)
-    categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
-    imagem = models.ImageField(upload_to='produtos/', blank=True, null=True)  # Alterado para ImageField
+    titulo = models.CharField(max_length=255, unique=True)
+    slug = models.SlugField(unique=True, blank=True)
+
+    categoria = models.ForeignKey('Categoria', on_delete=models.PROTECT)
+
+    imagem = models.ImageField(upload_to='produtos/', blank=True, null=True)
+
     preco_mercado = models.FloatField()
     venda = models.FloatField()
-    cores = models.ManyToManyField(Cor, related_name='produtos')  # Relacionamento com o modelo Cor
-    tamanhos = models.ManyToManyField(Tamanho, related_name='produtos')
+
+    cores = models.ManyToManyField('Cor', related_name='produtos')
+    tamanhos = models.ManyToManyField('Tamanho', related_name='produtos')
+
     descricao = models.TextField()
     visualizacoes = models.PositiveIntegerField(default=0)
 
-    def upload_image_to_cloudinary(self, image_file):
-        from cloudinary.uploader import upload
-        upload_result = upload(image_file)
-        self.imagem = upload_result['secure_url']  # Salva a URL no campo 'imagem'
-        self.save()
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.titulo)
+            self.slug = f"{base}-{uuid.uuid4().hex[:6]}"
+        super().save(*args, **kwargs)
 
     def incrementar_visualizacoes(self):
         self.visualizacoes += 1
-        self.save()
-
-    def __str__(self):
-        return self.titulo
-
-    class Meta:
-        verbose_name = "Produto"
-        verbose_name_plural = "Produtos"
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            slug_base = slugify(self.titulo)
-            self.slug = f"{slug_base}-{uuid.uuid4().hex[:6]}"  # Slug único
-        super().save(*args, **kwargs)
+        self.save(update_fields=['visualizacoes'])
 
     def clean(self):
         if self.venda > self.preco_mercado:
             raise ValidationError("O preço de venda não pode ser maior que o preço de mercado.")
 
+    def __str__(self):
+        return self.titulo
 
 # Modelo de Estoque
 class Estoque(models.Model):

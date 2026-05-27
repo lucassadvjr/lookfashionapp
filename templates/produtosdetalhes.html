@@ -1,169 +1,53 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %} {{ produto.titulo }} {% endblock %}
+{% block title %}{{ produto.titulo }}{% endblock %}
 
 {% block content %}
-<style>
-    /* Estilos Gerais */
-    body {
-        background-color: #f8f9fa;
-    }
 
-    .product-card {
-        background: linear-gradient(135deg, #ffffff, #fff0f5);
-        border: none;
-        border-radius: 20px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-        display: flex;
-        flex-direction: row;
-        height: auto; /* Altura automática */
-        max-width: 800px; /* Largura máxima reduzida em 20% */
-        margin: 0 auto; /* Centraliza o card */
-        padding: 0;
-    }
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const img = document.getElementById("zoom-image");
 
-    .product-image-container {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #ffccd9, #d63384);
-        padding: 15px; /* Padding reduzido */
-    }
+    if (!img) return;
 
-    .product-image {
-        max-height: 300px; /* Altura máxima reduzida */
-        max-width: 100%;
-        border-radius: 15px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    }
+    let zoomed = false;
 
-    .no-image {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #f8f9fa;
-        color: #6c757d;
-        font-style: italic;
-        height: 300px; /* Altura reduzida */
-        border-radius: 15px;
-    }
-    #tamanho-text{
-      background-color:#d63384 !important;
-    }
+    img.addEventListener("click", function () {
+        zoomed = !zoomed;
 
-    .product-info {
-        flex: 1;
-        padding: 20px; /* Padding reduzido */
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    .product-title {
-        color: #d63384;
-        font-size: 2rem; /* Tamanho da fonte reduzido */
-        font-weight: bold;
-        margin-bottom: 15px; /* Margem reduzida */
-    }
-
-    .product-description {
-        color: #6c757d;
-        font-size: 0.95rem; /* Tamanho da fonte reduzido */
-        line-height: 1.5; /* Espaçamento de linha ajustado */
-        margin-bottom: 15px; /* Margem reduzida */
-    }
-
-    .product-price {
-        font-size: 1.25rem; /* Tamanho da fonte reduzido */
-        margin-bottom: 15px; /* Margem reduzida */
-    }
-
-    .product-price strike {
-        color: #6c757d;
-        margin-right: 10px;
-    }
-
-    .product-price .sale-price {
-        color: #d63384;
-        font-weight: bold;
-    }
-
-    .product-details {
-        margin-bottom: 15px; /* Margem reduzida */
-    }
-
-    .product-details h6 {
-        color: #6c757d;
-        font-size: 0.9rem; /* Tamanho da fonte reduzido */
-        margin-bottom: 8px; /* Margem reduzida */
-    }
-
-    .badge {
-        font-size: 0.85rem; /* Tamanho da fonte reduzido */
-        font-weight: normal;
-        margin-right: 5px;
-        margin-bottom: 5px;
-    }
-
-    .btn-add-to-cart {
-        background-color: #d63384;
-        border: none;
-        color: white;
-        padding: 10px 20px; /* Padding reduzido */
-        font-size: 0.95rem; /* Tamanho da fonte reduzido */
-        border-radius: 25px;
-        transition: background-color 0.3s ease;
-    }
-
-    .btn-add-to-cart:hover {
-        background-color: #ffccd9;
-        color: #d63384;
-    }
-
-    /* Responsividade */
-    @media (max-width: 768px) {
-        .product-card {
-            flex-direction: column;
-            max-width: 100%; /* Largura total em dispositivos móveis */
+        if (zoomed) {
+            img.classList.add("zoomed");
+        } else {
+            img.classList.remove("zoomed");
         }
+    });
 
-        .product-image-container {
-            padding: 10px; /* Padding reduzido */
+    // opcional: sair do zoom ao tocar fora (mobile melhor UX)
+    document.addEventListener("click", function (e) {
+        if (zoomed && e.target !== img) {
+            img.classList.remove("zoomed");
+            zoomed = false;
         }
+    });
+});
+</script>
+{% endblock %}
 
-        .product-image, .no-image {
-            height: 200px; /* Altura reduzida */
-            width: 100%;
-        }
-
-        .product-info {
-            padding: 15px; /* Padding reduzido */
-        }
-
-        .product-title {
-            font-size: 1.75rem; /* Tamanho da fonte reduzido */
-        }
-
-        .product-description {
-            font-size: 0.9rem; /* Tamanho da fonte reduzido */
-        }
-
-        .product-price {
-            font-size: 1.1rem; /* Tamanho da fonte reduzido */
-        }
-    }
-</style>
 
 <div class="container mt-4">
     <div class="row">
         <div class="col-12">
-            <div class="card product-card">
+            <!-- Card de detalhes (horizontal) -->
+            <div class="product-detail-card">
                 <!-- Área da Imagem -->
                 <div class="product-image-container">
                     {% if produto.imagem %}
-                        <img src="{{ produto.imagem.url }}" class="product-image" alt="{{ produto.titulo }}">
+                        <img src="{{ produto.imagem.url }}"
+                            class="product-detail-image zoomable"
+                            alt="{{ produto.titulo }}"
+                            id="zoom-image">
                     {% else %}
                         <div class="no-image">
                             Imagem não disponível
@@ -203,17 +87,17 @@
                         </p>
                     </div>
 
-                    <!-- Botão para abrir o modal de seleção de tamanho e cor -->
+                    <!-- Botão para abrir o modal de seleção -->
                     <button type="button" class="btn btn-add-to-cart" data-bs-toggle="modal" data-bs-target="#selecaoTamanhoCorModal">
                         Adicionar ao Carrinho
                     </button>
                 </div>
-            </div>
+            </div> <!-- Fim do product-detail-card -->
         </div>
     </div>
 </div>
 
-<!-- Modal de Seleção de Tamanho e Cor -->
+<!-- Modal de Seleção de Tamanho e Cor (inalterado) -->
 <div class="modal fade" id="selecaoTamanhoCorModal" tabindex="-1" aria-labelledby="selecaoTamanhoCorModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
