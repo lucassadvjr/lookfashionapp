@@ -3,13 +3,12 @@ services:
     name: lookfashion-staging
     runtime: python
     branch: feature/lookfashion-redesign
-    plan: 0.5c-512mb
+    plan: free
     autoDeployTrigger: checksPass
-    region: virginia
+    region: oregon
     healthCheckPath: /health/
     buildCommand: bash build.sh
-    startCommand: gunicorn lookfashioproj.wsgi:application --bind 0.0.0.0:$PORT
-    preDeployCommand: python manage.py migrate --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn lookfashioproj.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.16
@@ -27,7 +26,7 @@ services:
         sync: false
 databases:
   - name: lookfashion-staging-db
-    plan: 0.1c-256mb
-    region: virginia
+    plan: free
+    region: oregon
     postgresMajorVersion: '16'
     ipAllowList: []
