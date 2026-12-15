@@ -1,26 +1,16 @@
 {% if cart_items %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Produto</th>
-            <th>Quantidade</th>
-            <th>Preço</th>
-            <th>Ações</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for slug, item in cart_items.items %}
-        <tr>
-            <td>{{ item.nome }}</td>
-            <td>{{ item.quantidade }}</td>
-            <td>R$ {{ item.preco }}</td>
-            <td>
-                <a href="{% url 'lookfashionapp:clear-cart' prod_slug %}" class="btn btn-danger btn-sm">Remover</a>
-            </td>
-        </tr>
+    <div class="lf-cart-items">
+        {% for key, item in cart_items.items %}
+            <article class="lf-cart-item">
+                <div><h3>{{ item.produto.titulo }}</h3><p>{{ item.cor }} / {{ item.tamanho }} · {{ item.quantidade }} un.</p><p>R$ {{ item.produto.preco }} por unidade</p></div>
+                <div><strong>R$ {{ item.subtotal|floatformat:2 }}</strong>
+                    <form method="post" action="{% url 'lookfashionapp:remove_from_cart' key %}">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">Remover</button></form>
+                </div>
+            </article>
         {% endfor %}
-    </tbody>
-</table>
+    </div>
+    <p class="lf-price fs-4">Total: R$ {{ carrinho_total|floatformat:2 }}</p>
+    {% if whatsapp_url %}<a class="lf-cta" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Enviar pedido via WhatsApp</a>{% else %}<p>Canal de pedidos ainda não configurado.</p>{% endif %}
 {% else %}
-<p>Seu carrinho está vazio.</p>
+    <p>Seu carrinho está vazio.</p>
 {% endif %}
