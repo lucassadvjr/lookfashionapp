@@ -29,20 +29,7 @@
         <h2 id="collection-title">Encontre seu próximo look.</h2>
         <div class="lf-grid">
             {% for p in produto_list %}
-                <article class="lf-card">
-                    <a class="lf-card-media" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}" aria-label="Ver {{ p.titulo }}">
-                        {% if p.imagem %}
-                            <img src="{{ p.imagem.url }}" alt="{{ p.titulo }}" loading="lazy" decoding="async">
-                        {% else %}
-                            <span class="lf-placeholder">Imagem não disponível</span>
-                        {% endif %}
-                    </a>
-                    <h3><a href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">{{ p.titulo }}</a></h3>
-                    <p class="lf-price">R$ {{ p.venda|floatformat:2 }}</p>
-                    <p class="lf-meta">Cores: {% for cor in p.cores.all %}{{ cor.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Não informadas{% endfor %}<br>
-                    Tamanhos: {% for tamanho in p.tamanhos.all %}{{ tamanho.tamanho }}{% if not forloop.last %}, {% endif %}{% empty %}Não informados{% endfor %}</p>
-                    <a class="lf-cta" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">Ver detalhes</a>
-                </article>
+                {% include 'components/product_card.html' with p=p only %}
             {% empty %}
                 <p>Nenhum produto disponível no momento.</p>
             {% endfor %}
