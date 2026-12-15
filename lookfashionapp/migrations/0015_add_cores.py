@@ -12,13 +12,13 @@ def add_cores(apps, schema_editor):
     ]
 
     for cor in cores:
-        Cor.objects.get_or_create(**cor)
+        Cor.objects.using(schema_editor.connection.alias).get_or_create(**cor)
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('lookfashionapp', '0001_initial'),  # Ajuste o nome conforme necessário
+        ('lookfashionapp', '0014_cor_codigo_hex_alter_cor_nome'),  # Ajuste o nome conforme necessário
     ]
 
     operations = [
-        migrations.RunPython(add_cores),
+        migrations.RunPython(add_cores, migrations.RunPython.noop),
     ]
