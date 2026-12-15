@@ -1,142 +1,48 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ produto.titulo }}{% endblock %}
-
+{% block title %}{{ produto.titulo }} — Look Fashion{% endblock %}
 {% block content %}
-
-{% block extra_js %}
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const img = document.getElementById("zoom-image");
-
-    if (!img) return;
-
-    let zoomed = false;
-
-    img.addEventListener("click", function () {
-        zoomed = !zoomed;
-
-        if (zoomed) {
-            img.classList.add("zoomed");
-        } else {
-            img.classList.remove("zoomed");
-        }
-    });
-
-    // opcional: sair do zoom ao tocar fora (mobile melhor UX)
-    document.addEventListener("click", function (e) {
-        if (zoomed && e.target !== img) {
-            img.classList.remove("zoomed");
-            zoomed = false;
-        }
-    });
-});
-</script>
-{% endblock %}
-
-
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <!-- Card de detalhes (horizontal) -->
-            <div class="product-detail-card">
-                <!-- Área da Imagem -->
-                <div class="product-image-container">
-                    {% if produto.imagem %}
-                        <img src="{{ produto.imagem.url }}"
-                            class="product-detail-image zoomable"
-                            alt="{{ produto.titulo }}"
-                            id="zoom-image">
-                    {% else %}
-                        <div class="no-image">
-                            Imagem não disponível
-                        </div>
-                    {% endif %}
-                </div>
-
-                <!-- Área das Informações -->
-                <div class="product-info">
-                    <h1 class="product-title">{{ produto.titulo }}</h1>
-                    <p class="product-description">{{ produto.descricao }}</p>
-
-                    <div class="product-price">
-                        <strike>R${{ produto.preco_mercado }}</strike>
-                        <span class="sale-price">R${{ produto.venda }}</span>
-                    </div>
-
-                    <div class="product-details">
-                        <h6>Cores Disponíveis:</h6>
-                        <p>
-                            {% for cor in produto.cores.all %}
-                                <span class="badge" style="background-color: {{ cor.codigo_hex|default:'#FFFFFF' }}">
-                                    {{ cor.nome }}
-                                </span>
-                            {% empty %}
-                                <span class="text-danger">Nenhuma cor disponível</span>
-                            {% endfor %}
-                        </p>
-
-                        <h6>Tamanhos Disponíveis:</h6>
-                        <p>
-                            {% for tamanho in produto.tamanhos.all %}
-                                <span id="tamanho-text" class="badge bg-primary">{{ tamanho.tamanho }}</span>
-                            {% empty %}
-                                <span class="text-danger">Nenhum tamanho disponível</span>
-                            {% endfor %}
-                        </p>
-                    </div>
-
-                    <!-- Botão para abrir o modal de seleção -->
-                    <button type="button" class="btn btn-add-to-cart" data-bs-toggle="modal" data-bs-target="#selecaoTamanhoCorModal">
-                        Adicionar ao Carrinho
-                    </button>
-                </div>
-            </div> <!-- Fim do product-detail-card -->
+<main class="lf-home">
+    <nav aria-label="Localização"><a href="{% url 'lookfashionapp:todosprodutos' %}">Coleções</a> / {{ produto.titulo }}</nav>
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    <section class="lf-detail" aria-labelledby="product-title">
+        <div class="lf-detail-media">
+            {% if produto.imagem %}
+                <a href="{{ produto.imagem.url }}" aria-label="Ver imagem ampliada de {{ produto.titulo }}"><img src="{{ produto.imagem.url }}" alt="{{ produto.titulo }}" fetchpriority="high"></a>
+            {% else %}<div class="lf-placeholder">Imagem não disponível</div>{% endif %}
         </div>
-    </div>
-</div>
-
-<!-- Modal de Seleção de Tamanho e Cor (inalterado) -->
-<div class="modal fade" id="selecaoTamanhoCorModal" tabindex="-1" aria-labelledby="selecaoTamanhoCorModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="selecaoTamanhoCorModalLabel">Selecione Tamanho e Cor</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-            </div>
-            <div class="modal-body">
-                <form id="formAdicionarCarrinho" method="post" action="{% url 'lookfashionapp:add_to_cart' produto.slug %}">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="tamanho" class="form-label">Tamanho</label>
-                        <select class="form-select" id="tamanho" name="tamanho" required>
-                            <option value="" selected disabled>Selecione um tamanho</option>
-                            {% for t in produto.tamanhos.all %}
-                                <option value="{{ t.tamanho }}">{{ t.tamanho }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="cor" class="form-label">Cor</label>
-                        <select class="form-select" id="cor" name="cor" required>
-                            <option value="" selected disabled>Selecione uma cor</option>
-                            {% for c in produto.cores.all %}
-                                <option value="{{ c.nome }}">{{ c.nome }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="quantidade" class="form-label">Quantidade</label>
-                        <input type="number" class="form-control" id="quantidade" name="quantidade" min="1" value="1" required>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                        <button type="submit" class="btn btn-primary">Adicionar ao Carrinho</button>
-                    </div>
-                </form>
-            </div>
+        <div class="lf-detail-info">
+            <p class="lf-eyebrow">Look Fashion / Coleção</p>
+            <h1 class="lf-page-title" id="product-title">{{ produto.titulo }}</h1>
+            <p class="lf-price fs-4">{% if produto.preco_mercado > produto.venda %}<del class="text-muted fs-6 me-2">R$ {{ produto.preco_mercado|floatformat:2 }}</del>{% endif %}R$ {{ produto.venda|floatformat:2 }}</p>
+            <p>{{ produto.descricao }}</p>
+            <form class="lf-detail-form" id="formAdicionarCarrinho" method="post" action="{% url 'lookfashionapp:add_to_cart' produto.slug %}">
+                {% csrf_token %}
+                <div>
+                    <label for="tamanho">Tamanho</label>
+                    <select id="tamanho" name="tamanho" required>
+                        <option value="" selected disabled>Selecione um tamanho</option>
+                        {% for t in produto.tamanhos.all %}<option value="{{ t.tamanho }}">{{ t.tamanho }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="cor">Cor</label>
+                    <select id="cor" name="cor" required>
+                        <option value="" selected disabled>Selecione uma cor</option>
+                        {% for c in produto.cores.all %}<option value="{{ c.nome }}">{{ c.nome }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="quantidade">Quantidade</label>
+                    <input type="number" id="quantidade" name="quantidade" min="1" value="1" required>
+                </div>
+                {% if produto.tamanhos.all and produto.cores.all %}
+                    <button class="lf-cta" type="submit">Adicionar ao carrinho</button>
+                {% else %}
+                    <p>Produto sem opções disponíveis no momento.</p>
+                    <button class="lf-cta" type="submit" disabled>Indisponível</button>
+                {% endif %}
+            </form>
         </div>
-    </div>
-</div>
+    </section>
+</main>
 {% endblock %}
