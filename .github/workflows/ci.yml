@@ -44,6 +44,12 @@ jobs:
       - run: python manage.py collectstatic --noinput
       - run: python manage.py migrate --noinput
       - run: python manage.py test
+      - name: Validate Render production settings
+        env:
+          RENDER: "true"
+          RENDER_EXTERNAL_HOSTNAME: lookfashion-ci.onrender.com
+          SECRET_KEY: ci-only-abcdefghijklmnopqrstuvwxyz-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ
+        run: python manage.py check --deploy --fail-level WARNING
   security:
     runs-on: ubuntu-latest
     steps:
