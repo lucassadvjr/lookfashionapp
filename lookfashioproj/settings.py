@@ -125,3 +125,5 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 
+
+WHATSAPP_NUMBER = env("WHATSAPP_NUMBER", default="")
