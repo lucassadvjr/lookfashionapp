@@ -39,7 +39,7 @@ class CartTests(TestCase):
         self.assertEqual(self.client.get(reverse("lookfashionapp:clear-entire-cart")).status_code, 405)
 
     def test_public_pages(self):
-        for name in ("home", "todosprodutos", "pesquisar_produtos", "carrinho"):
+        for name in ("home", "todosprodutos", "pesquisar_produtos", "carrinho", "sobre", "contato"):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse("lookfashionapp:" + name)).status_code, 200)
         self.assertEqual(self.client.get(reverse("lookfashionapp:produtosdetalhes",
