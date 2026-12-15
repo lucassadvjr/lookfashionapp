@@ -1,3 +1,39 @@
+from decimal import Decimal
 from django.test import TestCase
+from django.urls import reverse
+from .models import Categoria, Produto, Cor, Tamanho
+from .cart import cart_summary
 
-# Create your tests here.
+
+class CartTests(TestCase):
+    def setUp(self):
+        category = Categoria.objects.create(nome="Moda")
+        self.product = Produto.objects.create(titulo="Camisa", categoria=category,
+            preco_mercado=20, venda=10.10, descricao="Camisa")
+        self.product.cores.add(Cor.objects.create(nome="Preto", codigo_hex="#000000"))
+        self.product.tamanhos.add(Tamanho.objects.create(tamanho="M"))
+        self.url = reverse("lookfashionapp:add_to_cart", args=[self.product.slug])
+
+    def test_valid_add_and_remove(self):
+        response = self.client.post(self.url, {"cor": "Preto", "tamanho": "M", "quantidade": 3})
+        self.assertRedirects(response, reverse("lookfashionapp:carrinho"))
+        items, total, count = cart_summary(self.client.session)
+        self.assertEqual(total, Decimal("30.30"))
+        self.assertEqual(count, 3)
+        key = next(iter(items))
+        remove = reverse("lookfashionapp:remove_from_cart", args=[key])
+        self.assertEqual(self.client.get(remove).status_code, 405)
+        self.client.post(remove)
+        self.assertEqual(cart_summary(self.client.session)[2], 0)
+
+    def test_invalid_options_and_quantities(self):
+        for size, color, quantity in [("X", "Preto", "1"), ("M", "Azul", "1"),
+                                      ("M", "Preto", "-1"), ("M", "Preto", "abc"),
+                                      ("M", "Preto", "100")]:
+            with self.subTest(size=size, color=color, quantity=quantity):
+                self.client.post(self.url, {"tamanho": size, "cor": color, "quantidade": quantity})
+                self.assertEqual(cart_summary(self.client.session)[2], 0)
+
+    def test_get_cannot_mutate_cart(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertEqual(self.client.get(reverse("lookfashionapp:clear-entire-cart")).status_code, 405)
