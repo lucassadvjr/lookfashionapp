@@ -16,8 +16,6 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['produto_list'] = Produto.objects.prefetch_related("cores", "tamanhos")
-        carrinho = self.request.session.get('carrinho', {})
-        context['cart_count'] = sum(item['quantidade'] for item in carrinho.values())
         return context
 
 # Sobre View
