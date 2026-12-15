@@ -51,58 +51,16 @@
 
     <!-- Modal do Carrinho -->
     <div class="modal fade" id="carrinhoModal" tabindex="-1" aria-labelledby="carrinhoModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-scrollable lf-cart-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="carrinhoModalLabel">Seu Carrinho</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
-                <div class="modal-body table-responsive">
-                    {% if request.session.carrinho %}
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Produto</th>
-                                    <th>Cor</th>
-                                    <th>Tamanho</th>
-                                    <th>Quantidade</th>
-                                    <th>Preço Unitário</th>
-                                    <th>Subtotal</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for slug, item in request.session.carrinho.items %}
-                                    <tr>
-                                        <td>{{ item.produto.titulo }}</td>
-                                        <td>{{ item.cor }}</td>
-                                        <td>{{ item.tamanho }}</td>
-                                        <td>{{ item.quantidade }}</td>
-                                        <td>R$ {{ item.produto.preco }}</td>
-                                        <td>R$ {{ item.subtotal|floatformat:2 }}</td>
-                                        <td>
-                                            <form method="post" action="{% url 'lookfashionapp:remove_from_cart' slug %}">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                        <div class="text-right">
-                            <h4>Total: R$ {{ carrinho_total|default:"0.00" }}</h4>
-                        </div>
-                        <a href="{% url 'lookfashionapp:carrinho' %}" class="btn btn-outline-danger">Ver carrinho completo</a>
-                        <button type="button" class="btn btn-success" onclick="window.open('{{ whatsapp_url }}', '_blank')">Enviar Pedido via WhatsApp</button>
-                    {% else %}
-                        <p>Seu carrinho está vazio.</p>
-                    {% endif %}
-                </div>
+                <div class="modal-body">{% include 'cart_content.html' %}<a href="{% url 'lookfashionapp:carrinho' %}">Ver carrinho completo</a></div>
             </div>
         </div>
     </div>
-
     <!-- Conteúdo dinâmico -->
     <div class="container content-wrapper py-4">
         {% block content %}{% endblock %}
