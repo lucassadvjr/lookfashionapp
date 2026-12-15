@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import TemplateView, View
 from django.contrib import messages
+from django.conf import settings
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.template.loader import render_to_string
@@ -25,6 +26,12 @@ class SobreView(TemplateView):
 # Contato View
 class ContatoView(TemplateView):
     template_name = "contato.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        number = settings.WHATSAPP_NUMBER
+        context["contact_url"] = f"https://wa.me/{number}" if number.isascii() and number.isdigit() else None
+        return context
 
 # Pesquisar Produtos View
 def pesquisar_produtos(request):
