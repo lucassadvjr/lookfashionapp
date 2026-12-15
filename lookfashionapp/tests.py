@@ -58,3 +58,14 @@ class CartTests(TestCase):
         response = self.client.get(reverse("health"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_custom_not_found(self):
+        response = self.client.get("/pagina-inexistente/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Página não encontrada", status_code=404)
+
+    def test_navigation_accessibility(self):
+        response = self.client.get(reverse("lookfashionapp:home"))
+        self.assertContains(response, 'href="#main-content"')
+        self.assertContains(response, 'aria-label="Navegação principal"')
+        self.assertContains(response, 'name="description"')
