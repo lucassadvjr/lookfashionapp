@@ -53,3 +53,8 @@ class CartTests(TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(count, 4)
         self.assertEqual(total, Decimal("40.40"))
+
+    def test_health(self):
+        response = self.client.get(reverse("health"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
