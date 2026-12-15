@@ -10,7 +10,7 @@ class CartTests(TestCase):
         category = Categoria.objects.create(nome="Moda")
         self.product = Produto.objects.create(titulo="Camisa", categoria=category,
             preco_mercado=20, venda=10.10, descricao="Camisa")
-        self.product.cores.add(Cor.objects.create(nome="Preto", codigo_hex="#000000"))
+        self.product.cores.add(Cor.objects.get_or_create(nome="Preto", codigo_hex="#000000")[0])
         self.product.tamanhos.add(Tamanho.objects.create(tamanho="M"))
         self.url = reverse("lookfashionapp:add_to_cart", args=[self.product.slug])
 
@@ -37,3 +37,19 @@ class CartTests(TestCase):
     def test_get_cannot_mutate_cart(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(self.client.get(reverse("lookfashionapp:clear-entire-cart")).status_code, 405)
+
+    def test_public_pages(self):
+        for name in ("home", "todosprodutos", "pesquisar_produtos", "carrinho"):
+            with self.subTest(page=name):
+                self.assertEqual(self.client.get(reverse("lookfashionapp:" + name)).status_code, 200)
+        self.assertEqual(self.client.get(reverse("lookfashionapp:produtosdetalhes",
+            args=[self.product.slug])).status_code, 200)
+
+    def test_repeated_add_merges_variant(self):
+        data = {"cor": "Preto", "tamanho": "M", "quantidade": 2}
+        self.client.post(self.url, data)
+        self.client.post(self.url, data)
+        items, total, count = cart_summary(self.client.session)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(count, 4)
+        self.assertEqual(total, Decimal("40.40"))
