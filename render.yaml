@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: lookfashion-staging
+    runtime: python
+    branch: feature/lookfashion-redesign
+    plan: free
+    autoDeployTrigger: checksPass
+    region: oregon
+    healthCheckPath: /health/
+    buildCommand: bash build.sh
+    startCommand: python manage.py migrate --noinput && gunicorn lookfashioproj.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+databases:
+  - name: lookfashion-staging-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: '16'
+    ipAllowList: []

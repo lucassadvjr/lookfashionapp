@@ -1,75 +1,12 @@
 {% extends 'base.html' %}
-
-{% block title %} Contato {% endblock %}
-
+{% block title %}Contato — Look Fashion{% endblock %}
 {% block content %}
-<style>
-    .contact-form {
-        background-color: #fff;
-        border-radius: 15px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        padding: 30px;
-    }
-
-    .contact-info {
-        background-color: #fff0f5;
-        border-radius: 15px;
-        padding: 20px;
-        margin-top: 20px;
-    }
-
-    .contact-info h4 {
-        color: #d63384;
-        font-weight: bold;
-    }
-
-    .btn-send {
-        background-color: #d63384;
-        border: none;
-        color: white;
-        padding: 10px 20px;
-        font-size: 1rem;
-        border-radius: 25px;
-        transition: background-color 0.3s ease;
-    }
-
-    .btn-send:hover {
-        background-color: #ffccd9;
-        color: #d63384;
-    }
-</style>
-
-<div class="container mt-5">
-    <h2 class="section-title">Contato</h2>
-    <div class="row">
-        <div class="col-md-6">
-            <div class="contact-form">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="nome" class="form-label">Nome</label>
-                        <input type="text" class="form-control" id="nome" name="nome" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="mensagem" class="form-label">Mensagem</label>
-                        <textarea class="form-control" id="mensagem" name="mensagem" rows="5" required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-send">Enviar Mensagem</button>
-                </form>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="contact-info">
-                <h4>Informações de Contato</h4>
-                <p><strong>Email:</strong> contato@lookfashion.com</p>
-                <p><strong>Telefone:</strong> (11) 1234-5678</p>
-                <p><strong>Endereço:</strong> Rua da Moda, 123 - São Paulo, SP</p>
-            </div>
-        </div>
-    </div>
-</div>
+<main class="lf-home">
+    <section class="lf-editorial">
+        <div><p class="lf-eyebrow">Atendimento / Look Fashion</p><h1 class="lf-page-title">Vamos conversar.</h1></div>
+        <div><p>Precisa de ajuda com tamanhos, produtos ou pedidos?</p>
+        {% if contact_url %}<a class="lf-cta" href="{{ contact_url }}" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp</a>{% else %}<p>Nosso canal de atendimento ainda não está configurado.</p>{% endif %}
+        <p class="mt-4"><a href="{% url 'lookfashionapp:todosprodutos' %}">Explorar coleções</a></p></div>
+    </section>
+</main>
 {% endblock %}

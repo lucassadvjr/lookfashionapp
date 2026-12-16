@@ -1,7 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import TemplateView, View
 from django.contrib import messages
-from django.db.models import Sum
+from django.conf import settings
+from django.db.models import Q
+from django.views.decorators.http import require_POST
+from django.template.loader import render_to_string
+from .cart import add_item, cart_summary
 from django.http import JsonResponse
 from .models import Produto, Categoria, Tamanho, Carro, CarroProduto
 
@@ -12,9 +16,7 @@ class HomeView(TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['produto_list'] = Produto.objects.all()
-        carrinho = self.request.session.get('carrinho', {})
-        context['cart_count'] = sum(item['quantidade'] for item in carrinho.values())
+        context['produto_list'] = Produto.objects.prefetch_related("cores", "tamanhos")
         return context
 
 # Sobre View
@@ -25,10 +27,18 @@ class SobreView(TemplateView):
 class ContatoView(TemplateView):
     template_name = "contato.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        number = settings.WHATSAPP_NUMBER
+        context["contact_url"] = f"https://wa.me/{number}" if number.isascii() and number.isdigit() else None
+        return context
+
 # Pesquisar Produtos View
 def pesquisar_produtos(request):
     query = request.GET.get('q')
-    produtos = Produto.objects.filter(titulo__icontains=query) | Produto.objects.filter(descricao__icontains=query) if query else Produto.objects.all()
+    produtos = Produto.objects.prefetch_related("cores", "tamanhos")
+    if query:
+        produtos = produtos.filter(Q(titulo__icontains=query) | Q(descricao__icontains=query))
     return render(request, 'pesquisar_produtos.html', {'produtos': produtos, 'query': query})
 
 # Todos Produtos View
@@ -37,7 +47,7 @@ class TodosProdutosView(TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['todascategorias'] = Categoria.objects.all().order_by("-id")
+        context['todascategorias'] = Categoria.objects.prefetch_related("produto_set__cores", "produto_set__tamanhos").order_by("-id")
         return context
 
 # Produtos Detalhes View
@@ -67,113 +77,46 @@ class CategoriasView(TemplateView):
 class LoginView(TemplateView):
     template_name = 'login.html'
 
-# Obter contagem do carrinho
+# Carrinho baseado em sessão
 def get_cart_count(request):
-    carrinho = request.session.get('carrinho', {})
-    total_itens = sum(item['quantidade'] for item in carrinho.values())
-    return JsonResponse({'cart_count': total_itens})
+    _, _, count = cart_summary(request.session)
+    return JsonResponse({"cart_count": count})
 
-# Visualizar carrinho
+
 class CarrinhoView(TemplateView):
     template_name = "carrinho.html"
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        carrinho = self.request.session.get('carrinho', {})  # Obtém o carrinho da sessão
 
-        total = 0
-        for item in carrinho.values():
-            try:
-                quantidade = int(item.get('quantidade', 1))  # Quantidade padrão é 1
-                preco = float(item['produto']['preco'])  # Converte o preço para float
-                subtotal = quantidade * preco
-                total += subtotal
-            except (ValueError, KeyError, AttributeError) as e:
-                # Caso haja erro ao converter quantidade ou preço, ignora o item
-                print(f"Erro ao processar item: {e}")
-                continue
-
-        context.update({
-            'carrinho': carrinho,
-            'total': round(total, 2),  # Arredonda para 2 casas decimais
-        })
-        return context
-
-# Adicionar ao carrinho
+@require_POST
 def add_to_cart(request, slug):
     produto = get_object_or_404(Produto, slug=slug)
-    
-    tamanho = request.POST.get('tamanho')
-    cor = request.POST.get('cor')
-    quantidade = int(request.POST.get('quantidade', 1))
+    try:
+        add_item(request.session, produto, request.POST.get("tamanho"),
+                 request.POST.get("cor"), request.POST.get("quantidade", "1"))
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect("lookfashionapp:produtosdetalhes", slug=slug)
+    messages.success(request, "Produto adicionado ao carrinho.")
+    return redirect("lookfashionapp:carrinho")
 
-    if not tamanho or not cor:
-        messages.error(request, "Por favor, selecione o tamanho e a cor.")
-        return redirect('lookfashionapp:produtosdetalhes', slug=slug)
 
-    # Cria uma chave única para o item no carrinho
-    chave_item = f"{slug}-{tamanho}-{cor}"
-
-    carrinho = request.session.get('carrinho', {})
-
-    if chave_item in carrinho:
-        # Se o item já existe no carrinho, aumenta a quantidade
-        carrinho[chave_item]['quantidade'] += quantidade
-    else:
-        # Adiciona um novo item ao carrinho
-        carrinho[chave_item] = {
-            'produto': {
-                'titulo': produto.titulo,
-                'preco': str(produto.venda),
-                'slug': produto.slug,
-            },
-            'quantidade': quantidade,
-            'tamanho': tamanho,
-            'cor': cor,
-        }
-
-    request.session['carrinho'] = carrinho
-    messages.success(request, f"{produto.titulo} foi adicionado ao carrinho.")
-    return redirect('lookfashionapp:home')  # Redireciona para a página inicial
-
-# Remover item específico do carrinho
+@require_POST
 def remove_from_cart(request, slug):
-    carrinho = request.session.get('carrinho', {})
-    if slug in carrinho:
-        del carrinho[slug]
-        request.session['carrinho'] = carrinho
-        request.session.modified = True
-        messages.success(request, "Produto removido do carrinho.")
-    else:
-        messages.warning(request, "Produto não encontrado no carrinho.")
-    return redirect('lookfashionapp:home')
+    cart = dict(request.session.get("carrinho", {}))
+    cart.pop(slug, None)
+    request.session["carrinho"] = cart
+    return redirect("lookfashionapp:carrinho")
 
-# Esvaziar carrinho
+
+@require_POST
 def clear_entire_cart(request):
-    if 'carrinho' in request.session:
-        request.session['carrinho'] = {}
-        request.session.modified = True
-        messages.success(request, "Carrinho limpo com sucesso.")
-    return redirect('lookfashionapp:home')
+    request.session["carrinho"] = {}
+    return redirect("lookfashionapp:carrinho")
 
-# Obter conteúdo do carrinho (AJAX)
+
 class GetCartContent(View):
     def get(self, request, *args, **kwargs):
-        carrinho = request.session.get('carrinho', {})
-        if not carrinho:
-            return JsonResponse({"html": "<p>Seu carrinho está vazio.</p>"})
-
-        html = ""
-        for slug, item in carrinho.items():
-            html += f"""
-                <div class="d-flex justify-content-between border-bottom py-2">
-                    <span>{item['produto']['titulo']} (x{item['quantidade']})</span>
-                    <strong>R$ {item['quantidade'] * item['produto']['preco']:.2f}</strong>
-                    <button class="btn btn-danger btn-sm" onclick="removeFromCart('{slug}')">Remover</button>
-                </div>
-            """
-        return JsonResponse({"html": html})
-    
+        return JsonResponse({"html": render_to_string("cart_content.html", request=request)})
 
 
 def upload_image(request):

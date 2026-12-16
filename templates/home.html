@@ -1,130 +1,39 @@
 {% extends 'base.html' %}
 {% load static %}
-<link rel="stylesheet" href="{% static 'resources/CSS/styles.css' %}">
-{% block title %} Home 
-
-
-{% endblock %}
-
+{% block title %}Look Fashion — Seu estilo, sua identidade{% endblock %}
 {% block content %}
-
-
-
-<hr>
-
-<!-- Mensagens de sucesso/erro -->
-{% if messages %}
-    <div class="mt-3">
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-                {{ message }}
-            </div>
-        {% endfor %}
-    </div>
-{% endif %}
-
-<!-- Carrossel -->
-<div id="carouselProdutos" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
-    <div class="carousel-inner">
-        {% for produto in produto_list %}
-        <div class="carousel-item {% if forloop.first %}active{% endif %}">
-            <a href="{% url 'lookfashionapp:produtosdetalhes' produto.slug %}">
-                {%if produto.imagem %}
-                <img src='{{ produto.imagem.url }}' class="d-block w-100 carousel-image" alt="{{ produto.titulo }}">
-                {% else %}
-                <div class="carousel-image d-flex align-items-center justify-content-center bg-light text-muted">
-                    Imagem não disponível
-                </div>
-                {% endif %}
-            </a>
-            <div class="carousel-caption d-none d-md-block">
-                <h5>{{ produto.titulo }}</h5>
-                <p>Por: R${{ produto.venda }}</p>
-            </div>
+<main class="lf-home lf-editorial-home">
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    <section class="lf-hero" aria-labelledby="hero-title">
+        <div class="lf-hero-copy">
+            <p class="lf-eyebrow">Look Fashion / Editorial 01</p>
+            <h1 id="hero-title">Vista sua<br><em>essência.</em></h1>
+            <p>Peças que acompanham seu ritmo e traduzem sua identidade.</p>
+            <a class="lf-cta" href="{% url 'lookfashionapp:todosprodutos' %}">Explorar coleção &rarr;</a>
         </div>
-        {% endfor %}
-    </div>
-    <button class="carousel-control-prev" type="button" data-bs-target="#carouselProdutos" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Anterior</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#carouselProdutos" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Próximo</span>
-    </button>
-</div>
-<hr>
-
-<!-- Lista de Produtos -->
-<div class="container mt-4">
-    <div class="row g-4">
-        {% for p in produto_list %}
-        <div class="col-md-4 col-sm-6 col-12 d-flex">
-            <div class="card w-100 shadow-sm rounded product-card">
-                {% if p.imagem %}
-                <a id="btn-cardlink" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">
-                    
-                    <img 
-                        src="{{ p.imagem.url }}" 
-                        class="card-img-top img-fluid product-image" 
-                        alt="{{ p.descricao|default:p.titulo }}"
-                    >
-                </a>
-                {% else %}
-                <div class="card-img-top img-fluid product-image no-image">
-                    Imagem não disponível
-                </div>
-                {% endif %}
-                <div class="card-body">
-                    <h4 class="card-title product-title">
-                        <a id="btn-cardlink" class="card-title-link text-danger" href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}">
-                            {{ p.titulo }}
-                        </a>
-                    </h4>
-                    <p class="card-text">
-                        <small class="text-muted">De: <strike>R${{ p.preco_mercado }}</strike></small><br>
-                        <span class="fw-bold text-danger">Por: R${{ p.venda }}</span>
-                    </p>
-                    
-                    <h6 class="text-secondary">Cores Disponíveis:</h6>
-                    <p>
-                        {% for cor in p.cores.all %}
-                        <span class="badge" style="background-color: {{ cor.codigo_hex|default:'#FFFFFF' }}">
-                            {{ cor.nome }}
-                        </span>
-                        {% empty %}
-                        <span class="text-danger">Nenhuma cor disponível</span>
-                        {% endfor %}
-                    </p>
-
-                    <p class="text-secondary" >
-                        Tamanhos Disponíveis: 
-                        {% for tamanho in p.tamanhos.all %}
-                        <span id="tamanho-text" class="badge bg-primary"   >{{ tamanho.tamanho }}</span>
-                        {% empty %}
-                        <span class="text-danger">Nenhum tamanho disponível</span>
-                          
-                        {% endfor %}
-                    </p>
-
-                    <!-- Formulário para adicionar ao carrinho -->
-                  
-                    <a href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}"><button id="btnaddcart" type="submit" class="btn btn-primary">Adicionar ao Carrinho</button></a>
-                </div>
-            </div>
+        <div class="lf-hero-media">
+            <img src="{% static 'catalog/VestidoDeserto.jpeg' %}" alt="Vestido da coleção Look Fashion" fetchpriority="high">
         </div>
-        {% endfor %}
-    </div>
-</div>
-
-<script>
-    console.log("=== DEBUG DAS IMAGENS DOS PRODUTOS ===");
-    {% for p in produto_list %}
-        console.log("Produto: {{ p.titulo|escapejs }}");
-        console.log("  - imagem (raw): '{{ p.imagem|default:'<NULO>' }}'");
-        console.log("  - imagem.url: '{{ p.imagem.url|default:'<NULO>' }}'");
-        console.log("  - tem imagem? {% if p.imagem %}SIM{% else %}NÃO{% endif %}");
-    {% endfor %}
-</script>
-
+    </section>
+    <section class="lf-section" aria-labelledby="editorial-title">
+        <p class="lf-eyebrow">01 / Inspiração</p>
+        <h2 id="editorial-title">Um olhar sobre a coleção.</h2>
+        <div class="lf-lookbook">
+            <figure><img src="{% static 'catalog/ConjuntoMarron.jpeg' %}" alt="Conjunto marrom" loading="lazy"><figcaption>01 — Tons naturais</figcaption></figure>
+            <figure><img src="{% static 'catalog/BlusaEstacao.jpeg' %}" alt="Blusa Estação" loading="lazy"><figcaption>02 — Essenciais</figcaption></figure>
+            <figure><img src="{% static 'catalog/VestidoPrimavera.jpeg' %}" alt="Vestido Primavera" loading="lazy"><figcaption>03 — Leveza</figcaption></figure>
+        </div>
+    </section>
+    <section class="lf-section" aria-labelledby="collection-title">
+        <p class="lf-eyebrow">02 / Loja</p>
+        <h2 id="collection-title">Encontre seu próximo look.</h2>
+        <div class="lf-grid">
+            {% for p in produto_list %}
+                {% include 'components/product_card.html' with p=p only %}
+            {% empty %}
+                <p>Novidades em breve. Explore nosso editorial enquanto preparamos o catálogo.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
 {% endblock %}

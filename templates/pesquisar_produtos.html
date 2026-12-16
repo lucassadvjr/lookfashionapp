@@ -1,41 +1,18 @@
 {% extends 'base.html' %}
-
-{% block title %}Pesquisar Produtos{% endblock %}
-
+{% block title %}Pesquisa — Look Fashion{% endblock %}
 {% block content %}
-<h1 class="text-center my-4 text-primary">Resultados da Pesquisa</h1>
-<hr>
-
-<div class="container">
-    <div class="row g-4"> <!-- Espaçamento entre os cards -->
+<main class="lf-home">
+    <header class="lf-section mt-0">
+        <p class="lf-eyebrow">Look Fashion / Pesquisa</p>
+        <h1 class="lf-page-title">Resultados da pesquisa</h1>
+        {% if query %}<p>Busca por “{{ query }}”</p>{% endif %}
+    </header>
+    <div class="lf-grid">
         {% for p in produtos %}
-        <div class="col-md-4 col-sm-6 col-12 d-flex">
-            <div class="card w-100 shadow-sm rounded" style="background-color: #fff; border: 2px solid #ffccd9; font-weight: bold;">
-                <img 
-                    src="{{ p.imagem.url }}" 
-                    class="card-img-top img-fluid" 
-                    style="height: 250px; object-fit: cover;" 
-                    alt="{{ p.descricao }}"
-                >
-                <div class="card-body">
-                    <h4 class="card-title" style="color: #d63384;">{{ p.titulo }}</h4>
-                    <p class="card-text">
-                        <small class="text-muted">De: <strike>R${{ p.preco_mercado }}</strike></small><br>
-                        <span class="fw-bold text-danger">Por: R${{ p.venda }}</span>
-                    </p>
-                    <h6 class="text-secondary">Cores: {{ p.cores.all|join:", " }}</h6>
-                    {% if p.tamanhos.all %}
-                    <p class="text-secondary">Tamanhos: {{ p.tamanhos.all|join:", " }}</p>
-                    {% else %}
-                    <p class="text-danger">Tamanho não disponível</p>
-                    {% endif %}
-                    <a href="{% url 'lookfashionapp:produtosdetalhes' p.slug %}" class="btn btn-outline-danger w-100 fw-bold">Ver Detalhes</a>
-                </div>
-            </div>
-        </div>
+            {% include 'components/product_card.html' with p=p only %}
         {% empty %}
-        <p class="text-center">Nenhum produto encontrado para "{{ query }}"</p>
+            <div><p>Nenhum produto encontrado.</p><a class="lf-cta" href="{% url 'lookfashionapp:todosprodutos' %}">Explorar coleções</a></div>
         {% endfor %}
     </div>
-</div>
+</main>
 {% endblock %}
