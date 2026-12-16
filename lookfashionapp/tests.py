@@ -69,3 +69,29 @@ class CartTests(TestCase):
         self.assertContains(response, 'href="#main-content"')
         self.assertContains(response, 'aria-label="Navegação principal"')
         self.assertContains(response, 'name="description"')
+
+
+class EditorialPhotographyTests(TestCase):
+    def test_original_photographs_are_collected(self):
+        from django.contrib.staticfiles import finders
+        from django.contrib.staticfiles.storage import staticfiles_storage
+        names = ("BlusaEstacao.jpeg", "BlusaEstacao_JQl6m0X.jpeg",
+                 "ConjuntoMarron.jpeg", "ConjuntoMarron_2lr8S5Z.jpeg",
+                 "ConjuntoMarron_Cc5UUda.jpeg", "VestidoDeserto.jpeg",
+                 "VestidoDeserto_z0IUTOj.jpeg", "VestidoOutono.jpeg",
+                 "VestidoOutono_aNRnSbl.jpeg", "VestidoPrimavera.jpeg",
+                 "VestidoPrimavera_sZB35dl.jpeg", "blusa_estacao.jpg",
+                 "blusa_outono.jpg", "conjunto_savana.jpg")
+        for name in names:
+            with self.subTest(photo=name):
+                path = "catalog/" + name
+                self.assertIsNotNone(finders.find(path))
+                self.assertTrue(staticfiles_storage.exists(path))
+
+    def test_editorial_is_visible_with_empty_catalog(self):
+        from django.templatetags.static import static
+        self.assertFalse(Produto.objects.exists())
+        response = self.client.get(reverse("lookfashionapp:home"))
+        for name in ("VestidoDeserto.jpeg", "ConjuntoMarron.jpeg",
+                     "BlusaEstacao.jpeg", "VestidoPrimavera.jpeg"):
+            self.assertContains(response, static("catalog/" + name))
