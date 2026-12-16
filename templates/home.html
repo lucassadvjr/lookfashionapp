@@ -1,37 +1,37 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Look Fashion — Seu estilo, sua identidade{% endblock %}
 {% block content %}
-<main class="lf-home" id="main-content">
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+<main class="lf-home lf-editorial-home">
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
     <section class="lf-hero" aria-labelledby="hero-title">
         <div class="lf-hero-copy">
-            <p class="lf-eyebrow">Look Fashion / Coleção</p>
-            <h1 id="hero-title">Seu estilo.<br>Sua identidade.</h1>
-            <p>Descubra peças que expressam quem você é.</p>
-            <a class="lf-cta" href="{% url 'lookfashionapp:todosprodutos' %}">Explorar coleção</a>
+            <p class="lf-eyebrow">Look Fashion / Editorial 01</p>
+            <h1 id="hero-title">Vista sua<br><em>essência.</em></h1>
+            <p>Peças que acompanham seu ritmo e traduzem sua identidade.</p>
+            <a class="lf-cta" href="{% url 'lookfashionapp:todosprodutos' %}">Explorar coleção &rarr;</a>
         </div>
-        {% with featured=produto_list|first %}
-            {% if featured and featured.imagem %}
-                <a class="lf-hero-media" href="{% url 'lookfashionapp:produtosdetalhes' featured.slug %}">
-                    <img src="{{ featured.imagem.url }}" alt="{{ featured.titulo }}" fetchpriority="high">
-                </a>
-            {% else %}
-                <div class="lf-hero-media lf-placeholder">Look Fashion</div>
-            {% endif %}
-        {% endwith %}
+        <div class="lf-hero-media">
+            <img src="{% static 'catalog/VestidoDeserto.jpeg' %}" alt="Vestido da coleção Look Fashion" fetchpriority="high">
+        </div>
+    </section>
+    <section class="lf-section" aria-labelledby="editorial-title">
+        <p class="lf-eyebrow">01 / Inspiração</p>
+        <h2 id="editorial-title">Um olhar sobre a coleção.</h2>
+        <div class="lf-lookbook">
+            <figure><img src="{% static 'catalog/ConjuntoMarron.jpeg' %}" alt="Conjunto marrom" loading="lazy"><figcaption>01 — Tons naturais</figcaption></figure>
+            <figure><img src="{% static 'catalog/BlusaEstacao.jpeg' %}" alt="Blusa Estação" loading="lazy"><figcaption>02 — Essenciais</figcaption></figure>
+            <figure><img src="{% static 'catalog/VestidoPrimavera.jpeg' %}" alt="Vestido Primavera" loading="lazy"><figcaption>03 — Leveza</figcaption></figure>
+        </div>
     </section>
     <section class="lf-section" aria-labelledby="collection-title">
-        <p class="lf-eyebrow">Explore a seleção</p>
+        <p class="lf-eyebrow">02 / Loja</p>
         <h2 id="collection-title">Encontre seu próximo look.</h2>
         <div class="lf-grid">
             {% for p in produto_list %}
                 {% include 'components/product_card.html' with p=p only %}
             {% empty %}
-                <p>Nenhum produto disponível no momento.</p>
+                <p>Novidades em breve. Explore nosso editorial enquanto preparamos o catálogo.</p>
             {% endfor %}
         </div>
     </section>
