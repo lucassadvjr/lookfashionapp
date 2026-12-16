@@ -116,6 +116,7 @@ if os.environ.get("CLOUDINARY_URL"):
 # Diretórios adicionais para arquivos estáticos (além dos apps)
 STATICFILES_DIRS = [
     BASE_DIR / "static",
+    ("catalog", BASE_DIR / "media" / "produtos"),
 ]
 
 
